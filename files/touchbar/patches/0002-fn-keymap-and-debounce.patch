@@ -1,0 +1,209 @@
+diff --git a/t1-ibridge/scripts/t1-touchbar-daemon.py b/t1-ibridge/scripts/t1-touchbar-daemon.py
+index 02a3d6d..01da1bf 100755
+--- a/t1-ibridge/scripts/t1-touchbar-daemon.py
++++ b/t1-ibridge/scripts/t1-touchbar-daemon.py
+@@ -136,8 +136,14 @@ BACKLIGHT_KEYS = {
+ # Devices we watch. Matched by exact name from /proc/bus/input/devices so the
+ # eventN numbering is free to change across boots.
+ KEYBOARD_NAME = "Apple SPI Keyboard"     # carries KEY_FN
+-ACTIVITY_NAMES = ("Apple SPI Keyboard", "Apple SPI Touchpad",
+-                  "Apple Inc. iBridge")
++# A keyboard filter (kb-debounce or similar) EVIOCGRABs the real keyboard and
++# re-emits a clone under this name. The grab is exclusive, so the original
++# stops delivering events to us; the clone is then what actually carries
++# KEY_FN. Prefer it whenever it exists.
++KEYBOARD_CLONE_NAME = "Apple SPI Keyboard (debounced)"
++KEYBOARD_NAMES = (KEYBOARD_CLONE_NAME, KEYBOARD_NAME)
++ACTIVITY_NAMES = (KEYBOARD_NAME, "Apple SPI Touchpad",
++                  "Apple Inc. iBridge", KEYBOARD_CLONE_NAME)
+ 
+ 
+ def log(msg):
+@@ -450,22 +456,48 @@ class Osd:
+ class FnKeymap:
+     """Retargets the bar's F1-F12 between function keys and media keys.
+ 
+-    The T1 always reports F1-F12; only the glyphs change with the mode. So the
+-    translation has to happen host-side, and it has to follow the mode --
+-    a static hwdb rule could not, since holding Fn must still give real F-keys.
++    The T1 always sends the same HID usages for the strip; only the glyphs
++    change with the mode. The kernel's keymap decides which keycode those
++    usages become, so the translation has to happen host-side and follow the
++    mode: holding Fn must yield real F1-F12, while the media layout must keep
++    yielding brightness/volume/playback.
+ 
+-    Scancodes are discovered by walking the live keymap by index rather than
+-    assuming the HID usage encoding, so this keeps working if the mapping ever
+-    differs. EVIOCSKEYCODE also fixes up the device's key capability bits, so
+-    the new codes are advertised as well as emitted.
++    The strip is discovered by *scancode* (HID keyboard-page usages 0x3a-0x45
++    are F1-F12), not by the keycode currently attached to it. That matters
++    because the mapping is not the same on every boot/firmware: once we have
++    retargeted the usages to media codes a keycode-based scan would find
++    nothing and refuse to switch back. Keying on the scancode is idempotent.
++
++    EVIOCSKEYCODE also fixes up the device's key capability bits, so the new
++    codes are advertised as well as emitted.
+     """
+ 
++    # HID keyboard page and the usage range that the strip emits for F1-F12.
++    HID_KEYBOARD_PAGE = 0x07
++    HID_FKEY_FIRST = 0x3A
++    FKEY_CODES = sorted(FN_MEDIA)      # F1..F12 keycodes, in order
++
+     def __init__(self, path):
+         self.path = path
+         self.fd = os.open(path, os.O_RDWR)
+         self.entries = {}          # F-keycode -> (len, scancode bytes)
++        self.initial = {}          # F-keycode -> keycode found at startup
+         self.__discover()
+ 
++    @classmethod
++    def _fkey_for_scancode(cls, scancode):
++        """Map a HID-page-7 F-key scancode back to its Linux F-key code."""
++        if len(scancode) < 4:
++            return None
++        usage = scancode[0] | (scancode[1] << 8)
++        page = scancode[2] | (scancode[3] << 8)
++        if page != cls.HID_KEYBOARD_PAGE:
++            return None
++        offset = usage - cls.HID_FKEY_FIRST
++        if 0 <= offset < len(cls.FKEY_CODES):
++            return cls.FKEY_CODES[offset]
++        return None
++
+     def __discover(self):
+         for index in range(1024):
+             buf = bytearray(struct.pack(KEYMAP_FMT, INPUT_KEYMAP_BY_INDEX,
+@@ -476,8 +508,16 @@ class FnKeymap:
+                 break              # EINVAL marks the end of the keymap
+             _flags, length, _idx, keycode, scancode = struct.unpack(
+                 KEYMAP_FMT, bytes(buf))
+-            if keycode in FN_MEDIA and keycode not in self.entries:
+-                self.entries[keycode] = (length, scancode[:length])
++            scancode = scancode[:length]
++            fkey = self._fkey_for_scancode(scancode)
++            if fkey is None:
++                # Fallback for a firmware that keeps the strip mapped to the
++                # F-key codes directly (the original assumption).
++                fkey = keycode if keycode in self.FKEY_CODES else None
++            if fkey is None or fkey in self.entries:
++                continue
++            self.entries[fkey] = (length, scancode)
++            self.initial[fkey] = keycode
+ 
+     @property
+     def complete(self):
+@@ -486,21 +526,28 @@ class FnKeymap:
+     def missing(self):
+         return sorted(set(FN_MEDIA) - set(self.entries))
+ 
++    def _set(self, fkey, target, length, scancode):
++        buf = bytearray(struct.pack(
++            KEYMAP_FMT, 0, length, 0, target,
++            scancode.ljust(32, b"\0")))
++        try:
++            fcntl.ioctl(self.fd, EVIOCSKEYCODE_V2, buf, True)
++        except OSError as e:
++            log(f"keymap: setting {fkey} -> {target} failed: {e}")
++
+     def apply(self, media):
+         """media=True -> brightness/volume/playback; False -> plain F1-F12."""
+         for fkey, (length, scancode) in self.entries.items():
+-            target = FN_MEDIA[fkey] if media else fkey
+-            buf = bytearray(struct.pack(
+-                KEYMAP_FMT, 0, length, 0, target,
+-                scancode.ljust(32, b"\0")))
+-            try:
+-                fcntl.ioctl(self.fd, EVIOCSKEYCODE_V2, buf, True)
+-            except OSError as e:
+-                log(f"keymap: setting {fkey} -> {target} failed: {e}")
++            self._set(fkey, FN_MEDIA[fkey] if media else fkey,
++                      length, scancode)
+ 
+     def close(self):
+         try:
+-            self.apply(media=False)      # never leave F-keys hijacked
++            # Put the keymap back the way we found it rather than guessing
++            # which direction is the "natural" default.
++            for fkey, (length, scancode) in self.entries.items():
++                self._set(fkey, self.initial.get(fkey, FN_MEDIA[fkey]),
++                          length, scancode)
+         finally:
+             os.close(self.fd)
+ 
+@@ -562,8 +609,19 @@ def main():
+         f"display node {bar.disp_path} (feature report {bar.disp_rid})")
+ 
+     nodes = find_event_nodes(set(ACTIVITY_NAMES))
+-    if KEYBOARD_NAME not in nodes:
+-        log(f"warning: {KEYBOARD_NAME!r} not found; Fn switching disabled")
++    # The debounce clone may appear a moment after we start (and after the
++    # unit ordering lets kb-debounce run). Give it a short window so a boot
++    # race does not silently leave Fn switching dead; fall back to the raw
++    # keyboard if no clone ever shows up (debounce disabled).
++    if KEYBOARD_CLONE_NAME not in nodes:
++        deadline = time.monotonic() + 2.0
++        while time.monotonic() < deadline:
++            time.sleep(0.1)
++            nodes = find_event_nodes(set(ACTIVITY_NAMES))
++            if KEYBOARD_CLONE_NAME in nodes:
++                break
++    if not any(name in nodes for name in KEYBOARD_NAMES):
++        log("warning: no SPI keyboard node found; Fn switching disabled")
+     for name, path in sorted(nodes.items()):
+         log(f"watching {path}  ({name})")
+ 
+@@ -686,10 +744,15 @@ def run(args, bar, fds, keymap, screen, kbd, osd=None):
+                     continue
+                 if etype in (EV_KEY, EV_REL, EV_ABS):
+                     activity = True
+-                if etype == EV_KEY and code == KEY_FN and fds[fd] == \
+-                        KEYBOARD_NAME:
++                if etype == EV_KEY and code == KEY_FN and fds[fd] in \
++                        KEYBOARD_NAMES:
+                     # value 1 = press, 2 = autorepeat, 0 = release
+-                    fn_held = value != 0
++                    new_held = value != 0
++                    # Log only transitions, not autorepeat, so a held Fn key
++                    # does not flood the journal.
++                    if new_held != fn_held:
++                        log(f"fn {'down' if new_held else 'up'}")
++                    fn_held = new_held
+                 elif etype == EV_KEY and value in (1, 2):
+                     # value 2 is autorepeat, so holding the key ramps
+                     target, direction = BACKLIGHT_KEYS.get(code, (None, 0))
+@@ -708,6 +771,7 @@ def run(args, bar, fds, keymap, screen, kbd, osd=None):
+         new_mode = args.fn_mode if fn_held else args.base_mode
+         if new_mode != want_mode:
+             want_mode = new_mode
++            log(f"mode -> {want_mode}")
+             try:
+                 bar.set_mode(want_mode)
+             except OSError as e:
+diff --git a/t1-ibridge/systemd/t1-touchbar.service b/t1-ibridge/systemd/t1-touchbar.service
+index a7c9ca2..c8635c9 100644
+--- a/t1-ibridge/systemd/t1-touchbar.service
++++ b/t1-ibridge/systemd/t1-touchbar.service
+@@ -8,6 +8,11 @@ Description=Apple T1 Touch Bar (userspace, hidraw)
+ # daemon polls for its nodes at startup instead, and exits if the T1 goes
+ # away, which lets udev start a fresh instance when it comes back.
+ 
++# kb-debounce grabs the real keyboard and re-emits a "(debounced)" clone.
++# Start after it so the clone exists, and the daemon reads KEY_FN from it.
++After=kb-debounce.service
++Wants=kb-debounce.service
++
+ [Service]
+ Type=simple
+ ExecStart=/usr/local/sbin/t1-touchbar-daemon --base-mode spcl --fn-mode fn --idle-timeout 60 --dim-timeout 60 --osd
+@@ -27,6 +32,9 @@ MemoryDenyWriteExecute=yes
+ RestrictRealtime=yes
+ SystemCallArchitectures=native
+ CapabilityBoundingSet=
++# ProtectSystem=strict makes /run read-only, but the OSD state file lives
++# there. Re-open just /run so the daemon can publish brightness changes.
++ReadWritePaths=/run
+ 
+ [Install]
+ WantedBy=multi-user.target

@@ -1,0 +1,13 @@
+[Unit]
+Description=Touch Bar brightness OSD relay
+# Watches /run/t1-touchbar-osd, published by the root t1-touchbar daemon
+# when it runs with --osd, and mirrors changes to the Plasma OSD.
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.local/bin/t1-osd-relay.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

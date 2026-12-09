@@ -1,0 +1,38 @@
+--- a/kb-debounce.py
++++ b/kb-debounce.py
+@@ -17,6 +17,7 @@
+ """
+ 
+ import argparse
++import signal
+ import sys
+ import time
+ 
+@@ -45,9 +46,13 @@
+     for path in evdev.list_devices():
+         dev = evdev.InputDevice(path)
+         caps = dev.capabilities(verbose=False)
+-        if ecodes.EV_KEY in caps and len(caps[ecodes.EV_KEY]) > 100:
+-            if name_fragment is None or name_fragment.lower() in dev.name.lower():
+-                return dev
++        if ecodes.EV_KEY not in caps or len(caps[ecodes.EV_KEY]) <= 50:
++            continue
++        # Avoid grabbing our own virtual device (or other debounce clones).
++        if "(debounced)" in dev.name.lower():
++            continue
++        if name_fragment is None or name_fragment.lower() in dev.name.lower():
++            return dev
+     return None
+ 
+ 
+@@ -67,6 +72,10 @@
+     ui = UInput.from_device(kbd, name=f"{kbd.name} (debounced)")
+     kbd.grab()
+ 
++    def _stop(*_):
++        raise KeyboardInterrupt
++    signal.signal(signal.SIGTERM, _stop)
++
+     last_down = {}
+     debounce_s = debounce_ms / 1000.0
+ 

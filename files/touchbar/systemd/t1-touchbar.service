@@ -1,0 +1,40 @@
+[Unit]
+Description=Apple T1 Touch Bar (userspace, hidraw)
+# Started by 99-t1-touchbar.rules when the T1 enumerates as 05ac:8600.
+# Nothing here loads a kernel module; see ATTRIBUTION.md in the vendora
+# repository for provenance and the fork commits behind this unit.
+#
+# No BindsTo= on a specific hidraw node: the numbering is not stable. The
+# daemon polls for its nodes at startup instead, and exits if the T1 goes
+# away, which lets udev start a fresh instance when it comes back.
+
+# kb-debounce grabs the real keyboard and re-emits a "(debounced)" clone.
+# Start after it so the clone exists, and the daemon reads KEY_FN from it.
+After=kb-debounce.service
+Wants=kb-debounce.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/t1-touchbar-daemon --base-mode spcl --fn-mode fn --idle-timeout 60 --dim-timeout 60 --osd
+# Turn the bar off on the way out so it does not stay lit with no daemon.
+ExecStopPost=-/usr/local/sbin/t1-touchbar-daemon --oneshot --display off
+Restart=on-failure
+RestartSec=3
+
+# The daemon needs root only for /dev/hidraw* and /dev/input/event*.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+MemoryDenyWriteExecute=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+# ProtectSystem=strict makes /run read-only, but the OSD state file lives
+# there. Re-open just /run so the daemon can publish brightness changes.
+ReadWritePaths=/run
+
+[Install]
+WantedBy=multi-user.target

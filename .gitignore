@@ -1,0 +1,20 @@
+# Build artifacts
+*.o
+*.ko
+*.ko.xz
+*.ko.zst
+*.mod
+*.mod.c
+*.cmd
+.tmp_versions/
+build/
+__pycache__/
+*.pyc
+
+# Editor / OS
+.DS_Store
+*.swp
+*~
+
+# Local install backups
+*.vendora-bak.*

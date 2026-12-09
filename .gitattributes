@@ -1,0 +1,5 @@
+# Vendored upstream trees and patch files are kept byte-for-byte identical
+# to their sources; whitespace checks apply to first-party code only.
+third_party/** -whitespace
+*.patch -whitespace
+*.diff -whitespace
