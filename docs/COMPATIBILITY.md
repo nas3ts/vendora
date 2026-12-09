@@ -26,7 +26,7 @@ Legend: ✅ working · ⚠️ partially verified / caveat · ❓ untested · ❌
 | Speakers (CS8409) | ✅ Working | reference | DKMS module, audible test |
 | Headphone jack | ❓ Untested | — | upstream driver has open jack/headset issues |
 | Headphone microphone | ❓ Untested | — | not configured by this repo |
-| Internal microphone | ⚠️ Capture path verified | reference | loopback works; real speech pending |
+| Internal microphone | ✅ Working | reference | internal mic capture; user-confirmed |
 | s2idle suspend | ❓ Untested | reference | not thoroughly verified; do not rely on it |
 | WiFi after resume | ❌ Broken | reference | observed failing in limited testing (`brcmfmac` D3cold → D0, `-19`) |
 | s2idle as default | ❓ Untested | reference | `mem_sleep` currently `s2idle [deep]`; the suspend feature is unverified |

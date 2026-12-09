@@ -27,7 +27,7 @@ Intel Macs, but only the hardware above has been tested — see the status matri
 | Keyboard chatter debounce | ✅ Working | same | optional system service; Touch Bar works without it |
 | Speakers (CS8409) | ✅ Working | same | out-of-tree DKMS module; audible test |
 | Headphone jack | ❓ Untested | — | upstream community work; not verified here |
-| Internal microphone | ⚠️ Capture path verified | same | loopback proves the path; real speech still unconfirmed |
+| Internal microphone | ✅ Working | same | internal mic capture; user-confirmed |
 | s2idle suspend/resume | ❓ Untested | same | Not thoroughly verified — do not rely on it; in limited testing `brcmfmac` failed to resume (`-19` from D3cold); see [docs/SUSPEND.md](docs/SUSPEND.md) |
 | s2idle as the default | ❓ Untested | same | the suspend feature adds `mem_sleep_default=s2idle`; not applied or verified on the reference machine |
 | Deep S3 | ❌ Broken | same | hangs at `platform`; do not use |

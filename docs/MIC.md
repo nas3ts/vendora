@@ -73,9 +73,8 @@ amixer -c 0 cget numid=1
 The default source should be the `alsa_input...analog-stereo` device, not the
 monitor. `pavucontrol` → **Input Devices** should show the internal mic moving.
 
-> **Status:** the capture path is verified with a loopback test. Recording real
-> speech is the final confirmation and is still pending on the reference
-> machine.
+> **Status:** working — internal-mic capture confirmed on the reference
+> machine (loopback test plus real use).
 
 ## Persistence
 

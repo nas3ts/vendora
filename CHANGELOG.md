@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - AI-assistance disclaimer at the top of the README.
 - `--all` now installs verified features only; the untested `suspend`
   feature must be selected explicitly (with a warning).
-- Planned: verified real-speech microphone capture.
+- Internal microphone confirmed working (real speech); status upgraded in docs.
 - Planned: `brcmfmac` resume workaround for s2idle.
 - Planned: thoroughly verify s2idle suspend/resume (currently untested).
 

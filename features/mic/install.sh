@@ -138,5 +138,6 @@ Live meter:
 Notes:
   - Only the internal mic is configured. The headphone mic pass is upstream
     community work and is not enabled here.
-  - Real speech is the final test; a loopback test only proves the path.
+  - Internal capture is confirmed working on the reference machine. If an
+    app picks the wrong source, reset the default (see docs/MIC.md).
 EOF
