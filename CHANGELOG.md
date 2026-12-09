@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - AI-assistance disclaimer at the top of the README.
 - Planned: verified real-speech microphone capture.
 - Planned: `brcmfmac` resume workaround for s2idle.
+- Planned: thoroughly verify s2idle suspend/resume (currently untested).
 
 ## [0.1.0] - 2026-12-09
 
@@ -59,7 +60,8 @@ repository with a modular installer.
 
 ### Known issues
 
-- `s2idle` resume works, but `brcmfmac` can fail with
+- Suspend/resume is not thoroughly tested — do not rely on it. In limited
+  testing `brcmfmac` failed to resume with
   `Unable to change power state from D3cold to D0, device inaccessible (-19)`.
 - Deep S3 hangs at the `platform` stage. Do not use it.
 - Real-speech microphone capture still needs a final confirmation.

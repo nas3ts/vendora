@@ -26,7 +26,7 @@ sudo ./install.sh
   2) touchbar   Userspace Touch Bar daemon + Fn keys + Plasma brightness OSD
   3) audio      CS8409 speakers via the snd_hda_macbookpro DKMS module
   4) mic        Internal microphone capture (duplex profile + ALSA capture source)
-  5) suspend    Persist s2idle suspend (deep S3 hangs on this machine)
+  5) suspend    Persist s2idle as the default sleep state (untested; deep S3 hangs here)
 
   a) all
   q) quit
@@ -184,6 +184,7 @@ handle MOK enrollment.
 
 - Touch Bar: userspace only; no kernel module is loaded or unloaded.
 - Audio: the only out-of-tree kernel code in this repo.
-- Suspend: `s2idle` only. Deep S3 hangs this laptop.
+- Suspend: `s2idle` only, and it is untested — do not rely on it. Deep S3
+  hangs this laptop.
 - Never reboot immediately after `--dry-run` and assume it applied; check the
   log.

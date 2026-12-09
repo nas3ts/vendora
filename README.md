@@ -28,8 +28,8 @@ Intel Macs, but only the hardware above has been tested — see the status matri
 | Speakers (CS8409) | ✅ Working | same | out-of-tree DKMS module; audible test |
 | Headphone jack | ❓ Untested | — | upstream community work; not verified here |
 | Internal microphone | ⚠️ Capture path verified | same | loopback proves the path; real speech still unconfirmed |
-| s2idle suspend/resume | ⚠️ Works, WiFi fails to resume | same | `brcmfmac` returns `-19` from D3cold; see [docs/SUSPEND.md](docs/SUSPEND.md) |
-| s2idle as the default | ⚠️ Not applied yet | same | the suspend feature adds `mem_sleep_default=s2idle` |
+| s2idle suspend/resume | ❓ Untested | same | Not thoroughly verified — do not rely on it; in limited testing `brcmfmac` failed to resume (`-19` from D3cold); see [docs/SUSPEND.md](docs/SUSPEND.md) |
+| s2idle as the default | ❓ Untested | same | the suspend feature adds `mem_sleep_default=s2idle`; not applied or verified on the reference machine |
 | Deep S3 | ❌ Broken | same | hangs at `platform`; do not use |
 | Camera / ambient light sensor | — Not in this repo | — | T1 iBridge work; see attribution |
 
@@ -67,7 +67,7 @@ sudo ./features/debounce/install.sh
 | `debounce` | Optional keyboard chatter filter (also creates the `(debounced)` clone the Touch Bar daemon prefers) |
 | `audio` | Builds and installs `snd-hda-codec-cs8409` through DKMS, with the Fedora 7.3.6+ build fix |
 | `mic` | Selects the duplex PipeWire profile and the internal mic capture source |
-| `suspend` | Persists `s2idle` as the default sleep state (deep S3 hangs on this machine) |
+| `suspend` | Persists `s2idle` as the default sleep state — untested, do not rely on it (deep S3 hangs on this machine) |
 
 ## Safety
 

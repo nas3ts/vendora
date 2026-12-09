@@ -27,9 +27,9 @@ Legend: ✅ working · ⚠️ partially verified / caveat · ❓ untested · ❌
 | Headphone jack | ❓ Untested | — | upstream driver has open jack/headset issues |
 | Headphone microphone | ❓ Untested | — | not configured by this repo |
 | Internal microphone | ⚠️ Capture path verified | reference | loopback works; real speech pending |
-| s2idle suspend | ⚠️ Works | reference | resume works; WiFi may not |
-| WiFi after resume | ❌ Broken | reference | `brcmfmac` D3cold → D0, `-19` |
-| s2idle as default | ⚠️ Not applied yet | reference | `mem_sleep` currently `s2idle [deep]`; use `features/suspend` |
+| s2idle suspend | ❓ Untested | reference | not thoroughly verified; do not rely on it |
+| WiFi after resume | ❌ Broken | reference | observed failing in limited testing (`brcmfmac` D3cold → D0, `-19`) |
+| s2idle as default | ❓ Untested | reference | `mem_sleep` currently `s2idle [deep]`; the suspend feature is unverified |
 | Deep S3 | ❌ Hangs | reference | hangs at the `platform` stage |
 | Camera / ALS | — Not in repo | — | T1 iBridge work, see upstream |
 

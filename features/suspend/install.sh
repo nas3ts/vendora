@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Persist s2idle suspend.
 #
-# Deep S3 hangs on this machine. s2idle suspend/resume works, but the
-# brcmfmac WiFi driver currently fails to come back (D3cold -> D0, -19).
+# Deep S3 hangs on this machine. s2idle is the only candidate, but
+# suspend/resume under it has not been thoroughly tested and may not work
+# reliably; in limited testing the brcmfmac WiFi driver failed to come
+# back (D3cold -> D0, -19).
 
 set -euo pipefail
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -158,8 +160,9 @@ Verify:
   cat /sys/power/mem_sleep        # expect: s2idle [deep]
   cat /proc/cmdline               # expect mem_sleep_default=s2idle
 
-Known caveat:
-  WiFi (brcmfmac) may fail to resume:
+Known caveats:
+  Suspend/resume under s2idle is NOT thoroughly tested; do not rely on it.
+  WiFi (brcmfmac) failed to resume in limited testing:
     Unable to change power state from D3cold to D0, device inaccessible (-19)
   Deep S3 hangs; do not switch back to 'deep'.
 EOF

@@ -23,7 +23,7 @@ feature_desc() {
         touchbar) echo "Userspace Touch Bar daemon + Fn keys + Plasma brightness OSD" ;;
         audio)    echo "CS8409 speakers via the snd_hda_macbookpro DKMS module" ;;
         mic)      echo "Internal microphone capture (duplex profile + ALSA capture source)" ;;
-        suspend)  echo "Persist s2idle suspend (deep S3 hangs on this machine)" ;;
+        suspend)  echo "Persist s2idle as the default sleep state (untested; deep S3 hangs here)" ;;
         *)        echo "" ;;
     esac
 }

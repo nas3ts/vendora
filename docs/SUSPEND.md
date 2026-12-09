@@ -2,11 +2,14 @@
 
 ## The short version
 
-- Use **`s2idle`**. It suspends and resumes on this machine.
+- **`s2idle` is the only candidate** (deep hangs), but suspend/resume under
+  it **has not been thoroughly tested and may not work reliably**. Do not
+  depend on it.
 - **Do not use `deep` (S3).** It hangs at the `platform` stage.
-- `s2idle` is not the boot default yet: `/sys/power/mem_sleep` reads
-  `s2idle [deep]`.
-- Resume has one open problem: **WiFi (`brcmfmac`) may fail to come back**.
+- `s2idle` is not the boot default: `/sys/power/mem_sleep` reads
+  `s2idle [deep]`, and no persistence has been applied or verified.
+- In the limited resume testing done, **WiFi (`brcmfmac`) failed to come
+  back** (`-19` from `D3cold`).
 
 ## Install
 
@@ -82,7 +85,7 @@ dmesg | tail -50
 
 ## Known issue: WiFi after resume
 
-On resume, `brcmfmac` can log:
+In limited resume testing, `brcmfmac` logged:
 
 ```
 brcmfmac: brcmf_pcie_pm_enter: Unable to change power state from D3cold to D0, device inaccessible
@@ -129,6 +132,6 @@ force `deep`; leaving the runtime value alone is safer.
 |---|---|
 | `pm_test=devices` + `echo mem` | passes |
 | `pm_test=platform` / deep S3 | hangs |
-| `s2idle` suspend + resume | works |
-| WiFi after `s2idle` resume | often fails with `-19` |
-| `s2idle` persisted across reboot | pending until the feature is applied |
+| `s2idle` suspend + resume | not thoroughly tested |
+| WiFi after `s2idle` resume | failed with `-19` in limited testing |
+| `s2idle` persisted across reboot | not applied; feature unverified |

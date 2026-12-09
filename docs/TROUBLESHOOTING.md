@@ -249,7 +249,8 @@ and lower the boost (`Internal Mic Boost Volume`) if the signal is clipping.
 
   It is not fixed automatically by this repository.
 
-- If suspend hangs at `platform`, power-cycle and ensure `s2idle` is selected.
+- If suspend hangs at `platform`, power-cycle and select `s2idle` rather
+  than `deep` (s2idle itself is untested — see `docs/SUSPEND.md`).
 
 ## Nothing works after a kernel update
 
