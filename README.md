@@ -1,5 +1,11 @@
 # vendora
 
+> **Disclaimer:** Most of the changes in this repository — code, installers,
+> and documentation — were produced by an AI coding agent, with human
+> direction, review, and testing on real hardware. Treat it accordingly:
+> read before you run, and see the status matrix below for what was actually
+> verified.
+
 Linux fixes for Intel Macs, consolidated into one modular installer.
 
 **Reference machine:** MacBook Pro `MacBookPro14,3` (2017, 15-inch, Touch Bar) running

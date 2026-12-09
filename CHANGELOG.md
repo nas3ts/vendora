@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- AI-assistance disclaimer at the top of the README.
 - Planned: verified real-speech microphone capture.
 - Planned: `brcmfmac` resume workaround for s2idle.
 
