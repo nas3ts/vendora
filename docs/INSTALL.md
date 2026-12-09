@@ -26,9 +26,9 @@ sudo ./install.sh
   2) touchbar   Userspace Touch Bar daemon + Fn keys + Plasma brightness OSD
   3) audio      CS8409 speakers via the snd_hda_macbookpro DKMS module
   4) mic        Internal microphone capture (duplex profile + ALSA capture source)
-  5) suspend    Persist s2idle as the default sleep state (untested; deep S3 hangs here)
+  5) suspend    Persist s2idle as the default sleep state (untested; deep S3 hangs here) [untested — explicit selection only]
 
-  a) all
+  a) all verified features (suspend excluded; select it by number/name explicitly)
   q) quit
 ```
 
@@ -45,7 +45,7 @@ sudo ./install.sh --dry-run --all
 
 | Flag | Meaning |
 |---|---|
-| `-a`, `--all` | Select every feature |
+| `-a`, `--all` | Select every verified feature (suspend excluded; use `--only suspend`) |
 | `-o`, `--only LIST` | Comma-separated feature names |
 | `-u`, `--uninstall` | Uninstall mode |
 | `-n`, `--dry-run` | Print commands, change nothing |
@@ -53,6 +53,11 @@ sudo ./install.sh --dry-run --all
 | `-v`, `--verbose` | Echo every command |
 | `-l`, `--list` | List features |
 | `-h`, `--help` | Usage |
+
+Unverified features are opt-in: `suspend` (s2idle) is not included in
+`--all` or the menu's `a` option. Select it explicitly with `--only suspend`
+or by number/name; the installer warns when you do, because suspend/resume
+has not been thoroughly tested.
 
 ## Feature-by-feature
 

@@ -17,6 +17,18 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # the debounce filter first when both are selected.
 FEATURES=(debounce touchbar audio mic suspend)
 
+# Features included in --all and in the menu's "all verified" shortcut.
+# Anything else is unverified and must be selected explicitly.
+VERIFIED_FEATURES=(debounce touchbar audio mic)
+
+is_verified() {
+    local i
+    for i in "${VERIFIED_FEATURES[@]}"; do
+        [ "$i" = "$1" ] && return 0
+    done
+    return 1
+}
+
 feature_desc() {
     case "$1" in
         debounce) echo "Keyboard chatter filter (optional; also feeds KEY_FN to the Touch Bar daemon)" ;;
@@ -34,7 +46,7 @@ vendora installer
 
 Usage: sudo ./install.sh [options]
 
-  -a, --all              install every feature
+  -a, --all              install every verified feature (suspend excluded; use --only suspend)
   -o, --only LIST        comma-separated: debounce,touchbar,audio,mic,suspend
   -u, --uninstall        uninstall instead of install
   -n, --dry-run          print actions without changing the system
@@ -86,14 +98,14 @@ parse_list() {
 
 while [ $# -gt 0 ]; do
     case "$1" in
-        -a|--all)       for f in "${FEATURES[@]}"; do add_feature "$f"; done ;;
+        -a|--all)       for f in "${VERIFIED_FEATURES[@]}"; do add_feature "$f"; done ;;
         -o|--only)      [ $# -ge 2 ] || die "--only needs a value"; parse_list "$2"; shift ;;
         -u|--uninstall) UNINSTALL=1 ;;
         -n|--dry-run)   DRY_RUN=1 ;;
         -y|--yes)       ASSUME_YES=1 ;;
         -v|--verbose)   VERBOSE=1 ;;
         -l|--list)
-            for f in "${FEATURES[@]}"; do printf '  %-9s %s\n' "$f" "$(feature_desc "$f")"; done
+            for f in "${FEATURES[@]}"; do printf '  %-9s %s%s\n' "$f" "$(feature_desc "$f")" "$(is_verified "$f" || echo ' [untested — not in --all]')"; done
             exit 0
             ;;
         -h|--help)      usage; exit 0 ;;
@@ -113,15 +125,15 @@ if [ "${#SELECTED[@]}" -eq 0 ]; then
     fi
     i=1
     for f in "${FEATURES[@]}"; do
-        printf '  %d) %-9s %s\n' "$i" "$f" "$(feature_desc "$f")"
+        printf '  %d) %-9s %s%s\n' "$i" "$f" "$(feature_desc "$f")" "$(is_verified "$f" || echo ' [untested — explicit selection only]')"
         i=$((i + 1))
     done
-    printf '\n  a) all\n  q) quit\n\n'
+    printf '\n  a) all verified features (suspend excluded; select it by number/name explicitly)\n  q) quit\n\n'
     printf 'Selection (numbers and/or names, comma-separated): ' >&2
     read -r choice </dev/tty || choice=""
     case "${choice,,}" in
         q|quit|"") exit 0 ;;
-        a|all)     for f in "${FEATURES[@]}"; do add_feature "$f"; done ;;
+        a|all)     for f in "${VERIFIED_FEATURES[@]}"; do add_feature "$f"; done ;;
         *)
             IFS=',' read -r -a parts <<<"$choice"
             for part in "${parts[@]}"; do
@@ -144,6 +156,12 @@ if [ "${#SELECTED[@]}" -eq 0 ]; then
 fi
 
 [ "${#SELECTED[@]}" -gt 0 ] || exit 0
+
+# Unverified features are opt-in only: reachable via --only or the menu,
+# never via --all. Warn so the choice is deliberate, not accidental.
+for f in "${SELECTED[@]}"; do
+    is_verified "$f" || warn "feature '$f' is untested/unverified (selected explicitly; not part of --all) — do not rely on it"
+done
 
 need_root
 

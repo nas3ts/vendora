@@ -42,7 +42,7 @@ git clone https://github.com/nas3ts/vendora.git
 cd vendora
 
 sudo ./install.sh              # interactive menu
-sudo ./install.sh --all -y     # everything, non-interactive
+sudo ./install.sh --all -y     # all verified features, non-interactive (suspend excluded)
 sudo ./install.sh --only touchbar,debounce
 sudo ./install.sh --dry-run --all
 ```
