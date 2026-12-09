@@ -11,7 +11,7 @@ Our original glue code, installers, and documentation are GPL-2.0 (see
 | Component | Upstream | Upstream license | Pinned reference | Our changes |
 |---|---|---|---|---|
 | Touch Bar daemon, OSD, units, udev rules | [mythopoeic/macbookpro14-3-linux](https://github.com/mythopoeic/macbookpro14-3-linux) | **None declared** | `5b507f5` | OSD relay, Fn keymap, debounce-clone handling, `/run` write fix |
-| CS8409 audio driver | [davidjo/snd_hda_macbookpro](https://github.com/davidjo/snd_hda_macbookpro) | GPL-2.0 | `1931615` | Fedora 7.3.6+ linked-list `jacktbl` build fix (`69f2ecf`, upstream PR #242) |
+| CS8409 audio driver | [davidjo/snd_hda_macbookpro](https://github.com/davidjo/snd_hda_macbookpro) | GPL-2.0 | `1931615` | Fedora 7.3.6+ linked-list `jacktbl` build fix (local commit `69f2ecf`, applying upstream PR #242 by merfanian; PR still open) |
 | Keyboard debounce | [markdborden/kb-debounce](https://github.com/markdborden/kb-debounce) | MIT | upstream `master` as of 2026-12-09 | `SIGTERM` handling, skip own `(debounced)` clone, lower keyboard key-count cutoff |
 
 ## Touch Bar
@@ -52,16 +52,20 @@ instead.
 **Upstream:** `davidjo/snd_hda_macbookpro`
 **Vendored commit:** `1931615` ("NOTA BENE — MAJOR CHANGE…")
 **License:** GPL-2.0 (`third_party/snd_hda_macbookpro/LICENSE`).
-**Our commit:** `69f2ecf` — *Build fix: support 7.3.6+ linked-list jacktbl on
-Fedora 45*; submitted upstream as **PR #242**.
+**Local commit:** `69f2ecf` — *Build fix: support 7.3.6+ linked-list jacktbl on
+Fedora 45*. This applies upstream **PR #242 by merfanian** ("Fix build on kernels
+where `hda_codec->jacktbl` is a linked list (e.g. 7.3.6)", opened 2026-12-01),
+which was still open/unmerged when this tree was vendored. The hunks are
+identical to the PR's; credit for the fix belongs to its author. Once the PR
+merges upstream, the local commit can be dropped.
 
 Fedora 45 ships kernel 7.3.8 with a backport that changes
 `hda_codec->jacktbl` from `struct snd_array` to a linked list
 (`jacktbl`, `jacktbl_last`, `jacktbl_used`). The build fix detects the kernel
 header layout at compile time (`HDA_JACKTBL_LIST`) and adapts the copied
 jack-table helpers. It is already applied in the vendored tree and is also kept
-as a patch in `features/audio/patch-jacktbl-linked-list.patch` for upstream
-review.
+as a patch in `features/audio/patch-jacktbl-linked-list.patch` for
+reference; the original is [PR #242](https://github.com/davidjo/snd_hda_macbookpro/pull/242) by merfanian.
 
 The vendored tree omits upstream's `tests/` directory (about 29 MB of WAV files)
 and `.git`.

@@ -114,7 +114,9 @@ This project stands on three upstreams:
   — the Touch Bar daemon and the MacBookPro14,3 notes this repo started from.
   **No license is declared upstream**; see [ATTRIBUTION.md](ATTRIBUTION.md).
 - **[davidjo/snd_hda_macbookpro](https://github.com/davidjo/snd_hda_macbookpro)**
-  — the CS8409 audio driver (GPL-2.0). Our Fedora 7.3.6+ build fix is upstream PR #242.
+  — the CS8409 audio driver (GPL-2.0). We apply the Fedora 7.3.6+ `jacktbl`
+  build fix from upstream **PR #242 by merfanian** (still open/unmerged)
+  locally as commit `69f2ecf`.
 - **[markdborden/kb-debounce](https://github.com/markdborden/kb-debounce)**
   — the keyboard chatter filter (MIT).
 

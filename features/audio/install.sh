@@ -2,8 +2,9 @@
 # CS8409 speakers via the snd_hda_macbookpro DKMS module.
 #
 # The driver source is vendored under third_party/snd_hda_macbookpro (GPL-2.0)
-# at upstream commit 1931615 plus our Fedora 7.3.6+ jacktbl fix (69f2ecf,
-# upstream PR #242). DKMS rebuilds it for every installed kernel.
+# at upstream commit 1931615 plus the Fedora 7.3.6+ jacktbl fix from upstream
+# PR #242 by merfanian (applied locally as 69f2ecf; PR still open). DKMS
+# rebuilds it for every installed kernel.
 
 set -euo pipefail
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"

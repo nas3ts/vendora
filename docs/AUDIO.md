@@ -12,7 +12,7 @@ This is the **only kernel code** in this repository.
 |---|---|
 | Upstream | [davidjo/snd_hda_macbookpro](https://github.com/davidjo/snd_hda_macbookpro) (GPL-2.0) |
 | Vendored commit | `1931615` |
-| Our fix | `69f2ecf` — linked-list `jacktbl` build fix on Fedora 45 (upstream PR #242) |
+| Build fix | `69f2ecf` — linked-list `jacktbl` fix for Fedora 45, applying upstream PR #242 by merfanian (still open) |
 | Source staged at | `/usr/src/snd_hda_macbookpro-0.1` |
 | DKMS package | `snd_hda_macbookpro/0.1` |
 | Module | `snd-hda-codec-cs8409` |
@@ -70,7 +70,7 @@ endif
 and adapts the copied helpers in `patch_cirrus/cirrus_apple.h`.
 
 The vendored tree already contains the fix. The standalone patch is kept in
-`features/audio/patch-jacktbl-linked-list.patch` for upstream review.
+`features/audio/patch-jacktbl-linked-list.patch` for reference.
 
 ## Verify
 

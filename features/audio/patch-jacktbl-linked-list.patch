@@ -3,8 +3,8 @@ From: vendora contributors
 Date: Tue, 8 Dec 2026 15:21:43 +0300
 Subject: [PATCH] Build fix: support 7.3.6+ linked-list jacktbl on Fedora 45
 
-Apply PR #242: detect hda_codec->jacktbl linked-list layout from the
-target kernel headers and adapt the copied jack-table helpers. Needed to
+Apply PR #242 by merfanian: detect hda_codec->jacktbl linked-list layout
+from the target kernel headers and adapt the copied jack-table helpers. Needed to
 compile on 7.3.8-300.fc45 which carries the 7.3.6 jacktbl backport.
 ---
  makefiles/Makefile_cirrus   |  8 +++++++
